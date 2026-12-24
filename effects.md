@@ -9,7 +9,7 @@ Emela 0.29.2 の仕様から、よく使う所を抜き出したもの。[ ] は
 | 書き方 | 意味 | 節 |
 |---|---|---|
 | `effect Log { fn write(text: String) -> () }` | 頼めること（注文）の一覧 | 8.1 |
-| `suspend fn rest() -> ()` | 待つかもしれない注文 | 8.1 |
+| `suspend fn read() -> Int` | 待つかもしれない注文 | 8.1 |
 | `fn buy(item: String) -> Int fails Closed` | 失敗するかもしれない注文（下の例） | 8.1 |
 | `log <- Log` | この行から { } の終わりまで、Log を log と呼ぶ | 8.2 |
 | `log.write("a")` | 注文する | 8.2 |
@@ -19,9 +19,11 @@ Emela 0.29.2 の仕様から、よく使う所を抜き出したもの。[ ] は
 | `handler Titled(title: String): Log { … }` | 持ち物のある handler。`self.title` で見る | 8.4 |
 | `init(title: String) { Self(title:) }` | with に入るとき 1 回。持ち物をそろえる | 8.4 |
 | `release { … }` | with を出るとき 1 回 | 8.4 |
-| `suspend fn rest(resume) { resume(()) }` | 待てる注文の中身。`resume(答え)` で、頼んだ側が続きへ進む | 8.4 |
+| `suspend fn read(resume) { resume(42) }` | 待てる注文の中身。`resume(答え)` で、頼んだ側が続きへ進む | 8.4 |
 | `layer Usual { Process, Direct }` | いつも並べる handler をまとめる。カンマか改行で区切る | 8.5 |
 | `State.run(0, \|\| 仕事)` | 書き換えられる値を用意する。(答え, 最後の値) を返す | 8.8 |
+| `\|\| 式` | 何も受け取らない、名前の無い関数。( ) を付けて呼んだときに、初めて動く | 6.1 |
+| `Task.both(f, g)` | 2 つの関数をタスクとして始めて、両方終わるまで待つ | 11.4 |
 | `effect MapSolver of Solver` | Solver と同じ注文を持つ、別の effect（label） | 8.9 |
 | `with MapSolver by Direct { … }` | MapSolver の係を Direct に決める | 8.9 |
 | `with MapSolver { … }` | { } の中の Solver の注文を、MapSolver の係に回す | 8.9 |
@@ -74,6 +76,8 @@ fn price() -> Int {
 9. `fn` の注文の中では待てない。待つなら effect の側を `suspend fn` にする。[8.1] レッスン 5
 10. 持ち物は書き換えられない。覚えるには State を使う。[8.8] レッスン 6
 11. `resume` は 1 回だけ。2 回呼ぶと、プログラムがその場で終わる。[8.4] レッスン 5
+    `resume` は、無くす方向で[話し合われている](https://github.com/emela-lang/emela/issues/1078#issuecomment-8002968795)。
+    無くなると、`suspend fn` も最後の値がそのまま答えになる。
 
 **準備と後片付け**
 

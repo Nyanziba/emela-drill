@@ -22,7 +22,7 @@ Windows では `install.sh` が使えないので、[公式の手順](https://do
 
 ## 進め方
 
-`()` や `|x| …` のような、Emela の基本の書き方は説明していない。
+`()` や `#{…}` のような、Emela の基本の書き方は説明していない。
 Emela が初めてなら、先に [Emela ツアー](https://docs.emela.dev/tour/)の「1. 基本」（5 ページ）を見る。
 
 1. 先頭の説明と、コードを読む
@@ -45,7 +45,7 @@ Emela が初めてなら、先に [Emela ツアー](https://docs.emela.dev/tour/
 | [lesson2_uses](lessons/lesson2_uses.emel) | `uses` の読み方 | 〃 |
 | [lesson3_init](lessons/lesson3_init.emel) | 準備と後片付け | [状態と資源](https://docs.emela.dev/guide/resources/) |
 | [lesson4_outer](lessons/lesson4_outer.emel) | handler を重ねる | [エフェクトとハンドラ](https://docs.emela.dev/guide/effects/) |
-| [lesson5_resume](lessons/lesson5_resume.emel) | 待てる注文と、再開 | [中断する操作](https://docs.emela.dev/guide/suspend/) |
+| [lesson5_suspend](lessons/lesson5_suspend.emel) | 待てる注文と、タスクの交代 | [中断する操作](https://docs.emela.dev/guide/suspend/)、[並行処理](https://docs.emela.dev/guide/concurrency/) |
 | [lesson6_state](lessons/lesson6_state.emel) | 値を覚えておく。画面を偽物に替えて試す | [状態と資源](https://docs.emela.dev/guide/resources/) |
 | [lesson7_label](lessons/lesson7_label.emel) | 同じ effect の handler を 2 つ使い分ける | [エフェクトのラベル](https://docs.emela.dev/guide/labels/) |
 | [lesson8_where](lessons/lesson8_where.emel) | 注文がどの handler に届くか | [エフェクトとハンドラ](https://docs.emela.dev/guide/effects/) |

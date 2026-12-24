@@ -1,0 +1,83 @@
+# レッスン 5　待てる注文（suspend fn）と、タスクの交代
+#
+#   fn の注文           handler は待てない。最後の値が、そのまま答えになる
+#   suspend fn の注文   handler は待てる。resume(答え) を呼ぶと、頼んだ側が続きへ進む
+#
+# resume は、本体の最後に 1 回だけ書く。無くす方向で話し合われていて（早見表の 11）、
+# 無くなると、suspend fn も最後の値がそのまま答えになり、本体が終われば頼んだ側が続きへ進む。
+#
+#   |i| 式              i を受け取る、名前の無い関数。長いときは |i| { … }
+#   || 式               何も受け取らない、名前の無い関数。( ) を付けて呼んだときに、初めて動く
+#   Task.both(f, g)     2 つの関数をタスクとして始めて、両方終わるまで待つ
+#
+# タスクは、同時に走るのではなく、交代で進む。
+# 交代できるのは、待つかもしれない注文を頼む所と、その注文を使う関数を呼ぶ所だけ。
+# そこで本当に待つと、交代する。
+
+import Std.Clock.{Clock}
+import Std.Console.{Console}
+import Std.Process.{Process}
+import Std.Task
+
+effect Sensor {
+  suspend fn read() -> Int
+}
+
+# 待たずに、すぐ答える。
+handler Quick: Sensor {
+  suspend fn read(resume) { resume(42) }
+}
+
+# 10 ミリ秒待ってから答える。待っている間に、ほかのタスクが進む。
+handler Slow: Sensor {
+  suspend fn read(resume) {
+    clock <- Clock
+    clock.sleep(10)
+    resume(42)
+  }
+}
+
+fn work(name: String) {
+  console <- Console
+  sensor <- Sensor
+  List.range(1, 4).each(|i| {
+    # 答えの 42 が value に入ってから、次の行へ進む。
+    value = sensor.read()
+    console.print_line("  #{name}#{i}: #{value}")
+  })
+}
+
+# || を付けて、まだ始めていない仕事のまま渡す。始めるのは Task.both。
+fn both() {
+  Task.both(|| work("A"), || work("B"))
+  ()
+}
+
+fn main() {
+  with Process {
+    console <- Console
+    console.print_line("Quick")
+    with Quick { both() }
+    console.print_line("Slow")
+    with Slow { both() }
+  }
+}
+
+# 問題: Quick と Slow で、A1 A2 A3 B1 B2 B3 はどの順番で出る？　考えてから動かす。
+#
+# 答え
+#   Quick   A1 A2 A3 B1 B2 B3   一度も待たないので、A が終わるまで B の番が来ない
+#   Slow    A1 B1 A2 B2 A3 B3   答えを待つたびに、もう片方へ順番が回るので、交互に進む
+#
+#   Quick でも、何百回もくり返すと、ときどき順番が回る。片方だけが進み続けないように、
+#   Emela が決まった回数ごとに交代させるため。
+#
+# やってみよう
+#
+# 1. Slow の clock.sleep(10) の行を消して動かす。待たなくなるので、Quick と同じ順番になる。
+#
+# 2. Task.both(|| work("A"), || work("B")) の || を 2 つとも消して動かす。
+#    error[E3001]: || が無いと、work("A") はその場で動いて、終わったあとの答え () が渡ってしまう。
+#
+# 3. Quick の suspend fn read(resume) { resume(42) } を fn read() { 42 } にして動かす。
+#    error[E4004]: effect が suspend fn なら、handler も suspend fn で書く。

@@ -19,9 +19,9 @@ PRINTS = {
     'lesson2_uses': '答えは 3\n(時刻) 答えは 3\n',
     'lesson3_init': '日誌 を開く\n  [日誌] 一行目\n  [日誌] 二行目\n日誌 を閉じる\n',
     'lesson4_outer': 'A: 100 円\nB: 99 円\nC: 90 円\n',
-    'lesson5_resume': (
-        'NoRest\n  A1\n  A2\n  A3\n  B1\n  B2\n  B3\n'
-        'GiveWay\n  A1\n  B1\n  A2\n  B2\n  A3\n  B3\n'
+    'lesson5_suspend': (
+        'Quick\n  A1: 42\n  A2: 42\n  A3: 42\n  B1: 42\n  B2: 42\n  B3: 42\n'
+        'Slow\n  A1: 42\n  B1: 42\n  A2: 42\n  B2: 42\n  A3: 42\n  B3: 42\n'
     ),
     'lesson6_state': '[11, 12, 13] 最後の値は 13\nhello が書いた行: ["こんにちは", "さようなら"]\n',
     'lesson7_label': '100 個を直接解く\n5 個を直接解く\n2500 個を 10 個ずつまとめて解く\n',
@@ -66,11 +66,12 @@ TRIES = [
          '    Self(title:)\n  }\n', ''),
     ], ['E4006', 'E4104'], []),
     ('lesson4_outer', '1', [('with Process, Base {', 'with Process {')], ['E4301'], ['`Shop`']),
-    ('lesson5_resume', '1', [
-        ('suspend fn rest(resume) { resume(()) }',
-         'suspend fn rest(resume) {\n    resume(())\n    resume(())\n  }'),
-    ], 'NoRest\n  A1\n', ['defect: resume called twice']),
-    ('lesson5_resume', '2', [('suspend fn rest(resume) { resume(()) }', 'fn rest() { () }')],
+    ('lesson5_suspend', '1', [('    clock.sleep(10)\n', '')],
+     'Quick\n  A1: 42\n  A2: 42\n  A3: 42\n  B1: 42\n  B2: 42\n  B3: 42\n'
+     'Slow\n  A1: 42\n  A2: 42\n  A3: 42\n  B1: 42\n  B2: 42\n  B3: 42\n', []),
+    ('lesson5_suspend', '2', [('Task.both(|| work("A"), || work("B"))', 'Task.both(work("A"), work("B"))')],
+     ['E3001', 'E3001'], ['found `()`']),
+    ('lesson5_suspend', '3', [('suspend fn read(resume) { resume(42) }', 'fn read() { 42 }')],
      ['E4004'], []),
     ('lesson6_state', '1', [('State.run(10,', 'State.run(0,')],
      '[1, 2, 3] 最後の値は 3\nhello が書いた行: ["こんにちは", "さようなら"]\n', []),
