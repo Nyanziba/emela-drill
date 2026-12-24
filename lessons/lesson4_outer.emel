@@ -1,0 +1,58 @@
+# レッスン 4　handler を重ねる
+#
+# 注文は、その effect のいちばん内側の handler に届く。
+# handler の中で同じ effect を頼むと、自分の 1 つ外の handler に届く。outer は、ただの名前。
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Shop {
+  fn price(item: String) -> Int
+}
+
+handler Base: Shop {
+  fn price(_) { 100 }
+}
+
+# 外に聞いた値段の 1.1 倍
+handler Tax: Shop {
+  fn price(item) {
+    outer <- Shop
+    outer.price(item) * 110 / 100
+  }
+}
+
+# 外に聞いた値段から 10 円引き
+handler Discount: Shop {
+  fn price(item) {
+    outer <- Shop
+    outer.price(item) - 10
+  }
+}
+
+fn show(label: String) {
+  console <- Console
+  shop <- Shop
+  console.print_line("#{label}: #{shop.price("りんご")} 円")
+}
+
+fn main() {
+  with Process, Base {
+    with Tax { with Discount { show("A") } }
+    with Discount { with Tax { show("B") } }
+    with Tax, Discount { show("C") }
+  }
+}
+
+# 問題: A・B・C はそれぞれ何円？　計算してから動かす。
+#
+# 答え
+#   A  100 → 税で 110 → 割引で 100
+#   B  100 → 割引で 90 → 税で 99
+#   C  90。同じ effect の handler をカンマで並べると、あとの物だけが残る。
+#      Tax は消えて、警告も出ない。重ねたいときは、A や B のように入れ子にする。
+#
+# やってみよう
+#
+# 1. with Process, Base { の Base を消して動かす。
+#    error[E4301]: いちばん外側の Tax や Discount が、さらに外へ値段を聞くのに、答える handler が無い。

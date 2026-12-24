@@ -1,0 +1,54 @@
+# レッスン 9　関数を返す注文
+#
+# 「下調べは 1 回、計算は何回も」としたいとき、注文の答えとして関数を返す。
+#
+# 例: 重みつきの平均。重みの合計は 1 回だけ計算して、あとは使い回す。
+#   重み 1 と 3 で、10 と 20 の平均  (1×10 + 3×20) / 4 = 17.5
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Average {
+  ## 重みを受け取って、「その重みで平均を取る関数」を返す。
+  fn plan(weights: List[Float]) -> fn(List[Float]) -> Float
+}
+
+handler Weighted: Average {
+  fn plan(weights) {
+    console <- Console
+    total = weights.fold(0.0, |sum, w| sum + w)
+    console.print_line("下調べ: 重みの合計は #{total}")
+    |values| weights.zip(values).fold(0.0, |sum, (w, x)| sum + w * x) / total
+  }
+}
+
+fn main() {
+  with Process {
+    console <- Console
+    mean = with Weighted {
+      average <- Average
+      average.plan([1.0, 3.0])
+    }
+    # ここはもう Weighted の外。返ってきた関数は何も頼まないので、どこで呼んでも同じ。
+    console.print_line("#{mean([10.0, 20.0])}")
+    console.print_line("#{mean([0.0, 4.0])}")
+  }
+}
+
+# 下調べに時間がかかる計算ほど、この形が役に立つ。
+# handler を替えれば、呼ぶ側を直さずに、計算のやり方を選べる。
+#
+# やってみよう
+#
+# 1. |values| の行を、次の形に変えて動かす。
+#      |values| {
+#        console.print_line("計算")
+#        weights.zip(values).fold(0.0, |sum, (w, x)| sum + w * x) / total
+#      }
+#    error[E4301]: expected uses {}, found uses { Console }
+#    effect の中の fn(List[Float]) -> Float は、uses を書かなければ「何も頼まない関数」という意味になる。
+#    だから、返した関数から画面に書いたり待ったりすると、コンパイラが止める。
+#
+# 2. 渡された重みを使わず、「重みはどれも 1」とみなす handler Plain を作って、Weighted と差し替える。
+#    個数で割るなら、Float.from_int(weights.length()) と書く。
+#    10 と 20 の平均は 15.0 になる。

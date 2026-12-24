@@ -1,0 +1,57 @@
+# レッスン 3　準備と後片付け（init と release）
+#
+#   handler 名前(持ち物: 型): effect
+#   init      with に入るとき 1 回。Self(…) で持ち物をそろえる
+#             Self(title:) は Self(title: title) の略
+#   self      注文と release の中で、自分の持ち物を見る
+#   release   with を出るとき 1 回。途中で失敗しても動く
+#
+# 持ち物は書き換えられない。変わる値を覚えておく方法は、レッスン 6。
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Log {
+  fn write(text: String) -> ()
+}
+
+handler Titled(title: String): Log {
+  init(title: String) {
+    console <- Console
+    console.print_line("#{title} を開く")
+    Self(title:)
+  }
+  release {
+    console <- Console
+    console.print_line("#{self.title} を閉じる")
+  }
+  fn write(text) {
+    console <- Console
+    console.print_line("  [#{self.title}] #{text}")
+  }
+}
+
+fn main() {
+  with Process {
+    with Titled(title: "日誌") {
+      log <- Log
+      log.write("一行目")
+      log.write("二行目")
+    }
+  }
+}
+
+# やってみよう
+#
+# 1. log.write("二行目") を panic("止まれ") に変えて動かす。
+#    途中で止まっても「日誌 を閉じる」が出る。
+#
+# 2. main の 2 つの with を入れかえて、次の形にして動かす。
+#      with Titled(title: "日誌") { with Process { … } }
+#    error[E4301]: Titled が中で使う Console が無い。
+#    handler が使う effect は、外側の with か、同じ with に並べた handler が用意する。
+#    だから with Titled(title: "日誌"), Process { … } と並べた形なら動く。
+#
+# 3. init { … } を全部消して動かす。
+#    error[E4006]: 持ち物があるのに init が無い。
+#    いっしょに出る error[E4104] も、init が無いせい。init を戻せば両方消える。

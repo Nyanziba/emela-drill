@@ -1,0 +1,72 @@
+# レッスン 5　待てる注文（suspend fn と resume）
+#
+#   fn の注文           handler が答えを返すと、頼んだ側はすぐ続きへ進む
+#   suspend fn の注文   handler が resume(答え) を呼ぶまで、頼んだ側は続きへ進まない
+#
+# resume を呼ぶまでの間に、ほかの仕事を動かせる。
+
+import Std.Clock.{Clock}
+import Std.Console.{Console}
+import Std.Process.{Process}
+import Std.Task
+
+effect Pause {
+  suspend fn rest() -> ()
+}
+
+# すぐ再開する。
+handler NoRest: Pause {
+  suspend fn rest(resume) { resume(()) }
+}
+
+# ほかの仕事に順番をゆずってから、再開する。
+handler GiveWay: Pause {
+  suspend fn rest(resume) {
+    clock <- Clock
+    clock.sleep(0)
+    resume(())
+  }
+}
+
+fn work(name: String) {
+  console <- Console
+  pause <- Pause
+  List.range(1, 4).each(|i| {
+    console.print_line("  #{name}#{i}")
+    pause.rest()
+  })
+}
+
+# 2 つの仕事を同時に始めて、両方終わるまで待つ。
+fn both() {
+  Task.both(|| work("A"), || work("B"))
+  ()
+}
+
+fn main() {
+  with Process {
+    console <- Console
+    console.print_line("NoRest")
+    with NoRest { both() }
+    console.print_line("GiveWay")
+    with GiveWay { both() }
+  }
+}
+
+# 問題: NoRest と GiveWay で、A1 A2 A3 B1 B2 B3 はどの順番で出る？　考えてから動かす。
+#
+# 答え
+#   NoRest    A1 A2 A3 B1 B2 B3   一度も止まらないので、A が終わるまで B の番が来ない
+#   GiveWay   A1 B1 A2 B2 A3 B3   1 回ごとに順番をゆずるので、交互に進む
+#
+# やってみよう
+#
+# 1. NoRest の rest を、次の形に変えて動かす。
+#      suspend fn rest(resume) {
+#        resume(())
+#        resume(())
+#      }
+#    A1 が出た所で defect: resume called twice。再開は 1 回だけ。
+#
+# 2. NoRest の suspend fn rest(resume) { resume(()) } を fn rest() { () } にして動かす。
+#    error[E4004]: effect が suspend fn なら、handler も suspend fn で書く。

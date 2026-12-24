@@ -1,0 +1,64 @@
+# レッスン 7　label と layer
+#
+#   effect MapSolver of Solver   Solver と同じ注文を持つ、別の effect。label と呼ぶ
+#   with MapSolver by Coarse(…)  MapSolver の係を Coarse に決める
+#   with MapSolver { … }         { } の中の Solver の注文を、MapSolver の係に回す
+#
+#   layer Usual { … }            いつも並べる handler を、ひとまとめにする
+#
+# 1 つのプログラムの中で、2 つの解き方を使い分けたいときに label を使う。
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Solver {
+  fn solve(count: Int) -> String
+}
+
+handler Direct: Solver {
+  fn solve(count) { "#{count} 個を直接解く" }
+}
+
+handler Coarse(group: Int): Solver {
+  init(group: Int) { Self(group:) }
+  fn solve(count) { "#{count} 個を #{self.group} 個ずつまとめて解く" }
+}
+
+effect NearSolver of Solver
+effect MapSolver of Solver
+
+# 計算の代わりに、解き方を画面に出す。どの handler が解くかを、optimize は知らない。
+fn optimize(count: Int) {
+  solver <- Solver
+  console <- Console
+  console.print_line(solver.solve(count))
+}
+
+# ロボットの地図のつもり。近くの 5 個と、地図全体の 2500 個を、別々の係に頼む。
+fn step() {
+  with NearSolver { optimize(5) }
+  with MapSolver { optimize(2500) }
+}
+
+layer Usual {
+  Process
+  Direct
+}
+
+fn main() {
+  with Usual {
+    optimize(100)
+    with NearSolver by Direct, MapSolver by Coarse(group: 10) { step() }
+  }
+}
+
+# やってみよう
+#
+# 1. , MapSolver by Coarse(group: 10) を消して動かす。
+#    error[E4301]: MapSolver の係がいない。
+#
+# 2. with Usual { を with Usual, Coarse(group: 3) { に変えて動かす。
+#    optimize(100) が Coarse に変わる。layer の一部だけ差し替えるときの書き方。
+#
+# 3. layer Usual の中に Coarse(group: 3) を足して動かす。
+#    error[E4102]: layer の中では、同じ effect の handler を 2 つ並べられない。

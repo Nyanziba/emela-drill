@@ -1,0 +1,40 @@
+# レッスン 8　注文は、呼んだ場所の handler に届く
+#
+# 関数を with の外へ持ち出しても、その with の handler は付いてこない。
+# 「どこで作ったか」ではなく「どこで呼んだか」で決まる。
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Log {
+  fn write(text: String) -> ()
+}
+
+handler Titled(title: String): Log {
+  init(title: String) { Self(title:) }
+  fn write(text) {
+    console <- Console
+    console.print_line("[#{self.title}] #{text}")
+  }
+}
+
+fn main() {
+  with Process {
+    say = with Titled(title: "作った所") {
+      log <- Log
+      |text: String| log.write(text)
+    }
+    with Titled(title: "呼んだ所") { say("こんにちは") }
+  }
+}
+
+# 問題: 出るのは [作った所] と [呼んだ所] の、どっち？　考えてから動かす。
+#
+# やってみよう
+#
+# 1. with Titled(title: "呼んだ所") { say("こんにちは") } を say("こんにちは") だけにして動かす。
+#    error[E4301]: 呼んだ所に、Log を受ける handler が無い。
+#
+# 2. say の型を見る。uses { Log } と出る。
+#    エディタを使わないときは、say = を say: fn(String) -> () uses {} = に変えて動かす。
+#    頼む effect が型に残っているので、handler の用意を忘れるとコンパイラが気付く。

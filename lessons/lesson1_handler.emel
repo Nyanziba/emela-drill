@@ -1,0 +1,48 @@
+# レッスン 1　effect・handler・with
+#
+#   effect    頼めること（注文）の一覧。中身は書かない
+#   handler   注文の中身。1 つの effect に、いくつ作ってもいい
+#   with      「この { } の中の注文は、この handler が受ける」と決める
+#   x <- E    この行から { } の終わりまで、effect E を x と呼ぶ
+#
+# 動かし方: emela run lessons/lesson1_handler.emel
+
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+effect Greeter {
+  fn greet(name: String) -> String
+}
+
+handler Polite: Greeter {
+  fn greet(name) { "こんにちは、#{name}さん" }
+}
+
+handler Casual: Greeter {
+  fn greet(name) { "よっ、#{name}" }
+}
+
+# だれが受けるかは、ここには書いていない。with を書く側が決める。
+fn hello() {
+  greeter <- Greeter
+  console <- Console
+  console.print_line(greeter.greet("Emela"))
+}
+
+# Process は、画面・時計・ファイルなど、標準の handler をまとめたもの。
+fn main() {
+  with Process {
+    with Polite { hello() }
+    with Casual { hello() }
+  }
+}
+
+# やってみよう
+#
+# 1. fn hello の hello の型を見る（見方は README）。
+#    uses { Greeter, Console } と出る。hello が頼む effect を、コンパイラが数えたもの。
+#
+# 2. 新しい handler Shout を作り、main に with Shout { hello() } を足して動かす。
+#
+# 3. main の with Polite { hello() } を、hello() だけにして動かす。
+#    error[E4301] が出る。「Greeter を受ける handler が無い」という意味。

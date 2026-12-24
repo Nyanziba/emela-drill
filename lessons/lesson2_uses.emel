@@ -1,0 +1,72 @@
+# レッスン 2　uses を読む
+#
+# uses { … } は「この関数が頼む effect の一覧」。書かなくても、コンパイラが数える。
+#
+#   中で呼んだ関数の分も足す
+#   with で受けた分は引く
+#   handler が中で使う分は、その with の所で足す
+#
+# 問題: main のほかの 5 つの関数の uses は？　先に自分で考えてから、型を見て答え合わせ。
+
+import Std.Clock.{Clock}
+import Std.Console.{Console}
+import Std.Process.{Process}
+
+handler Mute: Console {
+  fn print_line(_) { () }
+  fn print_error_line(_) { () }
+}
+
+# 書く前に、時刻を付ける。outer への注文は、1 つ外の Console に届く（レッスン 4）。
+handler Stamped: Console {
+  fn print_line(text) {
+    clock <- Clock
+    outer <- Console
+    outer.print_line("(#{clock.now().to_unix_milliseconds()}) #{text}")
+  }
+  fn print_error_line(text) {
+    outer <- Console
+    outer.print_error_line(text)
+  }
+}
+
+fn add(a: Int, b: Int) { a + b }
+
+fn report(x: Int) {
+  console <- Console
+  console.print_line("答えは #{x}")
+}
+
+fn both() { report(add(1, 2)) }
+
+fn quiet() { with Mute { both() } }
+
+fn stamped() { with Stamped { both() } }
+
+fn main() {
+  with Process {
+    both()
+    quiet()
+    stamped()
+  }
+}
+
+# 答え
+#   add      なし（ただの計算）
+#   report   Console
+#   both     Console            report の分
+#   quiet    なし               Mute が受けきって、Mute は何も使わない
+#   stamped  Console, Clock     Stamped が受けて、代わりに Stamped が使う分が出てくる
+#
+#   「なし」の関数の型には、uses が出てこない。uses の中の順番に意味は無い。
+#
+# やってみよう
+#
+# 1. add を、次の形に変えて動かす。前と同じように動く。
+#      fn add(a: Int, b: Int) -> Int uses {} {
+#        a + b
+#      }
+#    uses {} は「この関数は何も頼まない」という約束。元に戻さずに、2 へ進む。
+#
+# 2. 1 の形のまま、a + b の上に 1 行足して report(a) と書く。
+#    error[E4301]: 約束に合わない。
