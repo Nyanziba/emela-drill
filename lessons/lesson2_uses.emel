@@ -44,7 +44,7 @@ fn quiet() { with Mute { both() } }
 fn stamped() { with Stamped { both() } }
 
 fn main() {
-  with Process {
+  with Process() {
     both()
     quiet()
     stamped()

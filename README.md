@@ -7,10 +7,10 @@ Hands-on lessons on effects and handlers in Emela, written in Japanese.
 
 ## 用意
 
-Emela 0.29.2 と、Node.js 22 以上が要る。
+Emela 0.29.3 と、Node.js 22 以上が要る。
 
 ```sh
-curl -fsSL https://emela.dev/install.sh | EMELA_VERSION=0.29.2 sh
+curl -fsSL https://emela.dev/install.sh | EMELA_VERSION=0.29.3 sh
 git clone https://github.com/Nyanziba/emela-drill
 cd emela-drill
 emela run lessons/lesson1_handler.emel

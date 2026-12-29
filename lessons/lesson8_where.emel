@@ -19,7 +19,7 @@ handler Titled(title: String): Log {
 }
 
 fn main() {
-  with Process {
+  with Process() {
     say = with Titled(title: "作った所") {
       log <- Log
       |text: String| log.write(text)

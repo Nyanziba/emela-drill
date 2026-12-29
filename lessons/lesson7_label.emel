@@ -41,12 +41,12 @@ fn step() {
 }
 
 layer Usual {
-  Process
+  Process()
   Direct
 }
 
 fn main() {
-  with Usual {
+  with Usual() {
     optimize(100)
     with NearSolver by Direct, MapSolver by Coarse(group: 10) { step() }
   }
@@ -57,7 +57,7 @@ fn main() {
 # 1. , MapSolver by Coarse(group: 10) を消して動かす。
 #    error[E4301]: MapSolver の係がいない。
 #
-# 2. with Usual { を with Usual, Coarse(group: 3) { に変えて動かす。
+# 2. with Usual() { を with Usual(), Coarse(group: 3) { に変えて動かす。
 #    optimize(100) が Coarse に変わる。layer の一部だけ差し替えるときの書き方。
 #
 # 3. layer Usual の中に Coarse(group: 3) を足して動かす。

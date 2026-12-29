@@ -32,7 +32,7 @@ handler Titled(title: String): Log {
 }
 
 fn main() {
-  with Process {
+  with Process() {
     with Titled(title: "日誌") {
       log <- Log
       log.write("一行目")
@@ -47,10 +47,10 @@ fn main() {
 #    途中で止まっても「日誌 を閉じる」が出る。
 #
 # 2. main の 2 つの with を入れかえて、次の形にして動かす。
-#      with Titled(title: "日誌") { with Process { … } }
+#      with Titled(title: "日誌") { with Process() { … } }
 #    error[E4301]: Titled が中で使う Console が無い。
 #    handler が使う effect は、外側の with か、同じ with に並べた handler が用意する。
-#    だから with Titled(title: "日誌"), Process { … } と並べた形なら動く。
+#    だから with Titled(title: "日誌"), Process() { … } と並べた形なら動く。
 #
 # 3. init { … } を全部消して動かす。
 #    error[E4006]: 持ち物があるのに init が無い。
