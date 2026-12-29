@@ -54,7 +54,7 @@ fn both() {
 }
 
 fn main() {
-  with Process {
+  with Process() {
     console <- Console
     console.print_line("Quick")
     with Quick { both() }

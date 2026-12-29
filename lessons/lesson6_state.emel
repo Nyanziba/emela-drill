@@ -39,21 +39,21 @@ fn main() {
   # TestConsole は、画面に出す代わりに、行を State にためる handler。テストで使う。
   (_, lines) = State.run([], || with TestConsole { hello() })
 
-  with Process {
+  with Process() {
     console <- Console
     console.print_line("#{numbers} 最後の値は #{last}")
     console.print_line("hello が書いた行: #{lines}")
   }
 }
 
-# 同じ hello でも、書いた行は、with Process なら画面に出て、with TestConsole なら State にたまる。
+# 同じ hello でも、書いた行は、with Process() なら画面に出て、with TestConsole なら State にたまる。
 # だから、画面を見なくても「何を書いたか」を試験できる。
 #
 # やってみよう
 #
 # 1. State.run(10, …) の 10 を 0 にすると、numbers はどうなる？　考えてから動かす。
 #
-# 2. with Process { … } の中の最後に hello() を足して動かす。今度は画面に出る。
+# 2. with Process() { … } の中の最後に hello() を足して動かす。今度は画面に出る。
 #
 # 3. three の型を見る。uses { Counter } だけで、State は出てこない。
 #    数え方は Counting の都合なので、three は知らなくていい。

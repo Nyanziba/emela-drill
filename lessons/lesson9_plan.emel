@@ -23,7 +23,7 @@ handler Weighted: Average {
 }
 
 fn main() {
-  with Process {
+  with Process() {
     console <- Console
     mean = with Weighted {
       average <- Average

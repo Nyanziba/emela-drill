@@ -56,16 +56,16 @@ TRIES = [
     ('lesson3_init', '1', [('log.write("二行目")', 'panic("止まれ")')],
      '日誌 を開く\n  [日誌] 一行目\n日誌 を閉じる\n', ['defect: 止まれ']),
     ('lesson3_init', '2', [
-        ('with Process {\n    with Titled(title: "日誌") {', 'with Titled(title: "日誌") {\n    with Process {'),
+        ('with Process() {\n    with Titled(title: "日誌") {', 'with Titled(title: "日誌") {\n    with Process() {'),
     ], ['E4301'], ['`Console`']),
     ('lesson3_init', '2 並べた形', [
-        ('with Process {\n    with Titled(title: "日誌") {', 'with Titled(title: "日誌"), Process {\n    {'),
+        ('with Process() {\n    with Titled(title: "日誌") {', 'with Titled(title: "日誌"), Process() {\n    {'),
     ], PRINTS['lesson3_init'], []),
     ('lesson3_init', '3', [
         ('  init(title: String) {\n    console <- Console\n    console.print_line("#{title} を開く")\n'
          '    Self(title:)\n  }\n', ''),
     ], ['E4006', 'E4104'], []),
-    ('lesson4_outer', '1', [('with Process, Base {', 'with Process {')], ['E4301'], ['`Shop`']),
+    ('lesson4_outer', '1', [('with Process(), Base {', 'with Process() {')], ['E4301'], ['`Shop`']),
     ('lesson5_suspend', '1', [('    clock.sleep(10)\n', '')],
      'Quick\n  A1: 42\n  A2: 42\n  A3: 42\n  B1: 42\n  B2: 42\n  B3: 42\n'
      'Slow\n  A1: 42\n  A2: 42\n  A3: 42\n  B1: 42\n  B2: 42\n  B3: 42\n', []),
@@ -82,9 +82,9 @@ TRIES = [
     ('lesson6_state', '3', [('fn three() -> List[Int] {', 'fn three() -> List[Int] uses { Counter } {')],
      PRINTS['lesson6_state'], []),
     ('lesson7_label', '1', [(', MapSolver by Coarse(group: 10) {', ' {')], ['E4301'], ['`MapSolver`']),
-    ('lesson7_label', '2', [('with Usual {', 'with Usual, Coarse(group: 3) {')],
+    ('lesson7_label', '2', [('with Usual() {', 'with Usual(), Coarse(group: 3) {')],
      '100 個を 3 個ずつまとめて解く\n5 個を直接解く\n2500 個を 10 個ずつまとめて解く\n', []),
-    ('lesson7_label', '3', [('  Process\n  Direct\n}', '  Process\n  Direct\n  Coarse(group: 3)\n}')],
+    ('lesson7_label', '3', [('  Process()\n  Direct\n}', '  Process()\n  Direct\n  Coarse(group: 3)\n}')],
      ['E4102'], []),
     ('lesson8_where', '1', [(SAY_INSIDE, 'say("こんにちは")')], ['E4301'], ['`Log`']),
     ('lesson8_where', '2', [('say = with', 'say: fn(String) -> () uses {} = with')],

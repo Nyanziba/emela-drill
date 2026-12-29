@@ -30,8 +30,9 @@ fn hello() {
 }
 
 # Process は、画面・時計・ファイルなど、標準の handler をまとめたもの。
+# こうしたまとまりを layer と呼ぶ。with で layer を開くときは、引数がなくても () を付ける。
 fn main() {
-  with Process {
+  with Process() {
     with Polite { hello() }
     with Casual { hello() }
   }

@@ -37,7 +37,7 @@ fn show(label: String) {
 }
 
 fn main() {
-  with Process, Base {
+  with Process(), Base {
     with Tax { with Discount { show("A") } }
     with Discount { with Tax { show("B") } }
     with Tax, Discount { show("C") }
@@ -54,5 +54,5 @@ fn main() {
 #
 # やってみよう
 #
-# 1. with Process, Base { の Base を消して動かす。
+# 1. with Process(), Base { の Base を消して動かす。
 #    error[E4301]: いちばん外側の Tax や Discount が、さらに外へ値段を聞くのに、答える handler が無い。

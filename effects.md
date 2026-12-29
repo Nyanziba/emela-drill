@@ -1,8 +1,8 @@
 # effect と handler の早見表
 
-Emela 0.29.2 の仕様から、よく使う所を抜き出したもの。[ ] は仕様書の節の番号。
+Emela 0.29.3 の仕様から、よく使う所を抜き出したもの。[ ] は仕様書の節の番号。
 くわしくは[公式のガイド](https://docs.emela.dev/guide/effects/)と、
-[仕様書の 8 章](https://github.com/emela-lang/emela/blob/v0.29.2/spec/language/08-effects.md)（英語）。
+[仕様書の 8 章](https://github.com/emela-lang/emela/blob/v0.29.3/spec/language/08-effects.md)（英語）。
 
 ## 1. 書き方
 
@@ -20,7 +20,7 @@ Emela 0.29.2 の仕様から、よく使う所を抜き出したもの。[ ] は
 | `init(title: String) { Self(title:) }` | with に入るとき 1 回。持ち物をそろえる | 8.4 |
 | `release { … }` | with を出るとき 1 回 | 8.4 |
 | `suspend fn read(resume) { resume(42) }` | 待てる注文の中身。`resume(答え)` で、頼んだ側が続きへ進む | 8.4 |
-| `layer Usual { Process, Direct }` | いつも並べる handler をまとめる。カンマか改行で区切る | 8.5 |
+| `layer Usual { Process(), Direct }` | いつも並べる handler をまとめる。開くときは `with Usual() { … }` | 8.5 |
 | `State.run(0, \|\| 仕事)` | 書き換えられる値を用意する。(答え, 最後の値) を返す | 8.8 |
 | `\|\| 式` | 何も受け取らない、名前の無い関数。( ) を付けて呼んだときに、初めて動く | 6.1 |
 | `Task.both(f, g)` | 2 つの関数をタスクとして始めて、両方終わるまで待つ | 11.4 |
@@ -58,7 +58,7 @@ fn price() -> Int {
 3. 同じ effect の handler をカンマで並べると、あとの物だけが残る。先の物は init も動かない。
    警告は出ない。`quiet = …` や `MapSolver by …` の形で並べた物は、どれも残る。[8.3] レッスン 4
 4. 違う effect の handler は、同じ with に並べれば、どちらを先に書いても、片方がもう片方を使える。
-   `with Titled(title: "日誌"), Process { … }` でも、Titled は Process の Console を使える。[8.3] レッスン 3
+   `with Titled(title: "日誌"), Process() { … }` でも、Titled は Process の Console を使える。[8.3] レッスン 3
 
 **uses の数え方**
 
@@ -97,8 +97,8 @@ fn price() -> Int {
 | E4005 | `Titled(…)` や `Self(…)` を、書けない所に書いた | `Titled(…)` は with に並べる。`Self(…)` は init の中だけ |
 | E4006 | 持ち物があるのに init が無い | `init(…) { Self(…) }` を書く |
 | E4101 | 同じ with の handler が、おたがいに相手を必要としている | 片方を、相手を使わない形に直す |
-| E4102 | layer の中に、同じ effect の handler が 2 つある | 片方を消すか、`with Usual, Coarse(group: 3) { … }` のように layer のあとに並べる |
-| E4104 | handler に付ける ( ) の有無が、init と合わない | init に引数があれば `Titled(title: "日誌")` と渡す。無ければ、( ) を取るか、`init(title: String) { … }` を書く |
+| E4102 | layer の中に、同じ effect の handler が 2 つある | 片方を消すか、`with Usual(), Coarse(group: 3) { … }` のように layer のあとに並べる |
+| E4104 | handler に渡した引数が init と合わない | `Titled(title: "日誌")` と書くなら、`init(title: String) { … }` を用意する |
 | E4303 | `fn` の注文の中で待った。待てる effect（`Clock` など）を使う関数を呼んだだけでも出る | effect の側を `suspend fn` にする。待たないなら、注文の中に `clock.now()` と直接書く |
 | E4404 | `x <- E` の x を、値として渡した | 渡さずに、使う関数の中で `x <- E` と書く |
 | E3201 | 書いていない失敗を起こした | `escape` で受けるか、その注文や関数に `fails` を足す |
@@ -112,7 +112,7 @@ fn price() -> Int {
 | ProcessHost | OS のプログラムとして動くこと。ファイル・引数・標準入力などの、本物の handler を使うと付く |
 | External | C や JS で書いた関数を、handler の外で呼んでいる |
 
-`Process` は時計もファイルもまとめた物なので、`with Process { … }` と書くと Async と ProcessHost が付く。
+`Process` は時計もファイルもまとめた物なので、`with Process() { … }` と書くと Async と ProcessHost が付く。
 表の 3 つは、どれも受ける handler を書けない。
 
 ## 5. 公式の文書の言葉
